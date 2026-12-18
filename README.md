@@ -5,6 +5,19 @@ Empat modul siap pakai untuk AI agent memproduksi **video YouTube Shorts edukati
 angkasa, TTS GadisNeural + subtitle sinkron word-boundary, musik cinematic
 buatan Python, QA otomatis, upload gofile, dan pelaporan papan-pesan.
 
+> **v1.3.1 (perbaikan visual dari laporan pengguna akhir — semua terukur):**
+> 1. **Subtitle rata-tengah** — box caption dulu rata-bawah (74px ruang atas
+>    vs 5px bawah); kini ink-centering per baris: 34/36px (kedua jalur:
+>    render-final.py + engine.js).
+> 2. **CTA SUBSCRIBE/LIKE/KOMENTAR rata-tengah + tidak terpotong** — dulu
+>    padding kiri 133px vs kanan 2px → huruf terakhir ("E"/"r") keluar
+>    background; kini padding simetris 45/47px.
+> 3. **Ikon CTA kini digambar di jalur Python** — jempol/lonceng/gelembung
+>    (vektor PIL); dulu kosong → teks tampak "rata kanan".
+> 4. Shrink baris CTA konsisten (59-1022 → 72-1008 zona aman), validator
+>    cek lebar overlay pre-rekam, resume version-stamp, `--selftest`
+>    geometri otomatis (`python3 tools/render-final.py --selftest`).
+>
 > **v1.3 (perbaikan besar dari laporan dua agent produksi nyata):**
 > 1. **60 FPS tanpa timeout** — `tools/render-final.py` (BARU): render final
 >    **Python murni + ffmpeg, TANPA browser**. Terukur di lapangan: rekam
@@ -84,11 +97,23 @@ hb "selesai: <link>"; stop_timer30
 | Musik hilang saat mix (path relatif) | resolve relatif root framework |
 | Pewakter bentrok antar agent/sesi | stop PID-based + anti-yatim + timer15 |
 | Rekaman webm terpotong/0-byte | jalur render-final tidak pakai MediaRecorder sama sekali |
+| Subtitle box rata-bawah / CTA rata-kanan / huruf terakhir keluar background (laporan pengguna) | v1.3.1: ink-centering + padding simetris + ikon vektor — terverifikasi `--selftest` |
 
 Dokumentasi lengkap per modul ada di dalam masing-masing ZIP (README.md,
 MULAI-DISINI.md, PROMPT-AGENT.md, docs/AGENT_GUIDE.md, PANDUAN_LENGKAP.md).
 
-## ✅ Status QA/QC/black-box (dilakukan saat rilis v1.3)
+## ✅ Status QA/QC/black-box (dilakukan saat rilis v1.3.1)
+
+- **Geometri visual terukur pasca-fix**: caption ink 34/36px (dulu 74/5),
+  pil padding 45/47px (dulu 133/2), ikon terdeteksi (182 piksel), baris CTA
+  dalam zona aman 72-1008px (dulu 59-1022) — otomatis via
+  `render-final.py --selftest` (exit 4 bila regresi).
+- **QA LLM 5 ronde** pasca-fix visual: shrink mismatch FIXED, validator cek
+  lebar FIXED, resume version-stamp FIXED, 12 temuan lain diverifikasi aman
+  (stroke, emoji/CJK, ikon sub-piksel, scale 0.5, alpha linear, overlay
+  panjang, manifest, watermark, dsb).
+
+## Status sebelumnya (rilis v1.3)
 
 - earthzoom: **100/100 unit test PASS** + render synthetic + preview live-tile OK.
 - render-final: render nyata 3.120 frame @60fps CFR 52s (1080x1920 + AAC),
