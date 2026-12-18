@@ -1,9 +1,33 @@
-# 🎬 Alat Buat Bikin Video Shorts — Toolkit AI Agent (v1.3)
+# 🎬 Alat Buat Bikin Video Shorts — Toolkit AI Agent (v1.3.2)
 
 Empat modul siap pakai untuk AI agent memproduksi **video YouTube Shorts edukatif
 1080x1920 @ 60 FPS CFR, durasi ≤ 3 menit** — lengkap: hook zoom peta dari luar
 angkasa, TTS GadisNeural + subtitle sinkron word-boundary, musik cinematic
 buatan Python, QA otomatis, upload gofile, dan pelaporan papan-pesan.
+
+> **v1.3.2 (dua keluhan pengguna terakhir — semuanya terverifikasi terukur):**
+> 1. **Ken Burns kini JUGA pada gambar terpusat** (mode `blur-pad` untuk
+>    gambar lanskap/kotak dan `contain`) — dulu hanya latar blur yang
+>    bergerak: subjek dibatasi zoom ≤10% dan pan horizontalnya diabaikan.
+>    Kini subjek ikut zoom penuh (terukur +194px untuk k=1.0→1.3, kode lama
+>    +62px) dan pan nyata (penanda bergeser 194px, kode lama 0px), dengan
+>    jaminan tepi foto tidak pernah muncul di dalam frame. Rumus sama di
+>    render-final.py & engine.js. Mode cover (potret) tidak berubah.
+> 2. **Ikon CTA digambar ulang dari path SVG resmi Material Design 24x24**
+>    (jempol=thumb_up, lonceng=notifications, gelembung=chat_bubble, share,
+>    hati, bintang) di KEDUA jalur — dulu primitif kotak+segitiga di jalur
+>    Python sehingga "lonceng tidak seperti lonceng, jempol tidak seperti
+>    jempol". QA VLM atas render nyata: ketiga ikon dikenali, tidak ada
+>    distorsi/terpotong — PASS semua frame.
+> 3. **Ditemukan rantai QA**: `RENDER_STAMP` resume masih "v1.3.1" (risiko
+>    video campuran gaya lama+baru) → dinaikkan; `make-tts.py --help` crash
+>    (% mentah di help) → fixed; `mix-audio.py` mencetak "None" sebagai
+>    pemakaian → fixed; hardening RGBA di draw_fitted.
+> 4. **`--selftest` diperluas** (exit 4 bila regresi): tinggi subjek KB
+>    >150px, geser pan >100px, bbox ikon ≥11 unit, ikon putih ≥120px, di
+>    atas cek lama (caption rata-tengah, pil simetris).
+> 5. Laporan QA lengkap untuk agent: `shorts-studio/QA-v1.3.2.md` (di dalam
+>    ZIP) — keluhan → akar bug → perbaikan → bukti → aturan anti-regresi.
 
 > **v1.3.1 (perbaikan visual dari laporan pengguna akhir — semua terukur):**
 > 1. **Subtitle rata-tengah** — box caption dulu rata-bawah (74px ruang atas
@@ -46,7 +70,7 @@ buatan Python, QA otomatis, upload gofile, dan pelaporan papan-pesan.
 
 | ZIP | Fungsi | Kebutuhan |
 | --- | --- | --- |
-| `shorts-studio-framework-v1.3.zip` | **Inti**: config.js → Studio (pratinjau/QA) + `render-final.py` (render final 60fps tanpa browser) + tools TTS/musik/mix/heartbeat/gofile | Python 3 + Pillow + ffmpeg; browser hanya utk pratinjau |
+| `shorts-studio-framework-v1.3.2.zip` | **Inti**: config.js → Studio (pratinjau/QA) + `render-final.py` (render final 60fps tanpa browser) + tools TTS/musik/mix/heartbeat/gofile | Python 3 + Pillow + ffmpeg; browser hanya utk pratinjau |
 | `earthzoom-v1.3.zip` | **Hook zoom peta**: bola dunia orthographic → dive mulus ke koordinat (tile Esri, cache disk, fallback) | Python 3 + Pillow + numpy + requests + ffmpeg |
 | `media-understand-kit-v1.3.zip` | **QA video/audio**: video-understand utuh (data-URL ≤190 MB, auto-kompres, --pass-url), ASR chunk, loudness | Node + z-ai-web-dev-sdk + ffmpeg |
 | `websearch-fallback.zip` | **Riset tanpa kuota**: multi-backend (Bing/SearXNG/Wikipedia/News/z-ai) + cache + proxy | Python 3 |
@@ -59,7 +83,7 @@ menghormatinya.
 
 ```bash
 # 0) ekstrak & siapkan
-unzip shorts-studio-framework-v1.3.zip -d yt/ && cd yt/shorts-studio
+unzip shorts-studio-framework-v1.3.2.zip -d yt/ && cd yt/shorts-studio
 pip install -q pillow numpy requests edge-tts   # ffmpeg harus di PATH
 
 # 1) narasi TTS + subtitle cues (SINKRON presisi, otomatis dimuat):
@@ -98,20 +122,29 @@ hb "selesai: <link>"; stop_timer30
 | Pewakter bentrok antar agent/sesi | stop PID-based + anti-yatim + timer15 |
 | Rekaman webm terpotong/0-byte | jalur render-final tidak pakai MediaRecorder sama sekali |
 | Subtitle box rata-bawah / CTA rata-kanan / huruf terakhir keluar background (laporan pengguna) | v1.3.1: ink-centering + padding simetris + ikon vektor — terverifikasi `--selftest` |
+| Ken Burns hanya di latar blur, gambar terpusat diam (kecuali potret) | v1.3.2: subjek blur-pad/contain ikut zoom k penuh + pan dalam margin — terukur +194px (lama +62px) & geser 194px (lama 0px) |
+| Ikon CTA rusak: lonceng/jempol tidak seperti aslinya | v1.3.2: path SVG Material resmi 24x24 di kedua jalur — QA VLM PASS |
 
 Dokumentasi lengkap per modul ada di dalam masing-masing ZIP (README.md,
 MULAI-DISINI.md, PROMPT-AGENT.md, docs/AGENT_GUIDE.md, PANDUAN_LENGKAP.md).
 
-## ✅ Status QA/QC/black-box (dilakukan saat rilis v1.3.1)
+## ✅ Status QA/QC/black-box (dilakukan saat rilis v1.3.2)
 
-- **Geometri visual terukur pasca-fix**: caption ink 34/36px (dulu 74/5),
-  pil padding 45/47px (dulu 133/2), ikon terdeteksi (182 piksel), baris CTA
-  dalam zona aman 72-1008px (dulu 59-1022) — otomatis via
-  `render-final.py --selftest` (exit 4 bila regresi).
-- **QA LLM 5 ronde** pasca-fix visual: shrink mismatch FIXED, validator cek
-  lebar FIXED, resume version-stamp FIXED, 12 temuan lain diverifikasi aman
-  (stroke, emoji/CJK, ikon sub-piksel, scale 0.5, alpha linear, overlay
-  panjang, manifest, watermark, dsb).
+- **Geometri terukur `--selftest`** (exit 4 bila regresi): caption ink
+  34/36px; pil padding 47/47px; ikon putih 649px; bbox 6 ikon Material
+  16–22 unit; **KB blur-pad/contain tinggi subjek +194px**; **geser pan
+  194px** — semuanya threshold anti-regresi.
+- **QA/QC utama VLM** atas video render nyata (lanskap+kotak+potret,
+  zoom-in & pan-right eksplisit): subjek terpusat membesar 25–35%, ikut
+  bergeser saat pan; ikon jempol/lonceng/gelembung dikenali; PASS semua
+  frame yang dinilai.
+- **Smoke test 13/13 PASS** (render mini 30fps CFR + audio, tools
+  responsif, engine.js valid, dimensi genap, laporan JSON).
+- **8 ronde QA-LLM (56 dugaan bug)**: 2 bug nyata diperbaiki (RENDER_STAMP
+  basi → anti video campuran; hardening RGBA) + 2 bug kecil dari smoke
+  test; 54 dugaan terbantahkan dengan bukti empiris. Detail: `QA-v1.3.2.md`.
+- **Riwayat v1.3.1**: QA LLM 5 ronde — shrink mismatch, validator cek
+  lebar, resume version-stamp FIXED; 12 temuan lain diverifikasi aman.
 
 ## Status sebelumnya (rilis v1.3)
 
